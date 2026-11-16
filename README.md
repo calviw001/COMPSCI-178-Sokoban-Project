@@ -28,6 +28,14 @@ python Main.py --help
 
 ```
 
+Run the bare breadth-first search baseline on one board:
+
+```bash
+python Main.py tests/test_puzzles/medium.txt --algorithm bfs --time-limit 10
+```
+
+BFS searches in increasing number of pushes and returns a minimum-push solution. Its default run disables deadlock pruning and goal-directed move ordering so it can serve as a baseline against IDA*. It can use substantially more memory on larger boards.
+
 ## Performance
 
 Measured with the existing IDA* solver, without a time limit. Times are measured inside `solve()` and exclude imports, map parsing, and independent solution validation. Boards were tested sequentially within each set; these are individual run times, not averages.
