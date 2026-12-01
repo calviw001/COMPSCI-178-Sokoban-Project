@@ -1,3 +1,6 @@
 benchmarkFilter.py
-Main2.py
 run1.txt
+run2.txt
+run3.txt
+python/make_puzzles.py
+generated_puzzles2
