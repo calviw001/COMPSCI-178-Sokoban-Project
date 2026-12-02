@@ -28,7 +28,7 @@ from contextlib import redirect_stdout, nullcontext
 
 def main():
     #parse the command line args
-    # Main.py [-h] [--time-limit SECONDS] [--output FILE] [--no-deadlocks] [--no-sorting] [--no-frozen-check] [path]
+    # Main.py [-h] [--time-limit SECONDS] [--output FILE] [--no-deadlocks] [--no-sorting] [--no-frozen-check] [--quiet-on] [path]
     parser = argparse.ArgumentParser(description="Solve Sokoban with IDA*")
     parser.add_argument("path", nargs="?", type=Path, default=(
         Path(__file__).resolve().parent / "tests" / "test_puzzles" / "medium.txt"),
@@ -43,6 +43,8 @@ def main():
                         help="turn off move ordering")
     parser.add_argument("--no-frozen-check", action="store_true",
                         help="turn off frozen box pruning")
+    parser.add_argument("--quiet-on", action="store_true",
+                            help="disables printing out every state in a completed path")
     args = parser.parse_args()
 
     if args.time_limit is not None and args.time_limit <= 0:
@@ -79,7 +81,7 @@ def main():
                 print(f"\n=== {puzzle_file} ===", flush=True)
 
                 try:
-                    result = solve_file(puzzle_file, args.time_limit, useDeadlocks=not args.no_deadlocks, sortStates=not args.no_sorting, checkFrozenBox=not args.no_frozen_check)
+                    result = solve_file(puzzle_file, args.time_limit, useDeadlocks=not args.no_deadlocks, sortStates=not args.no_sorting, checkFrozenBox=not args.no_frozen_check, quiet=args.quiet_on)
                     if result:
                         solved_files.append(puzzle_file.name)
                 except (OSError, UnicodeError, ValueError) as error:
@@ -96,7 +98,7 @@ def main():
             outputFile.close()
 
 
-def solve_file(puzzle_file, time_limit=None, useDeadlocks=True, sortStates=True, checkFrozenBox=True):
+def solve_file(puzzle_file, time_limit=None, useDeadlocks=True, sortStates=True, checkFrozenBox=True, quiet=False):
     """Print the initial board and each solution push for one input file."""
     board_text = puzzle_file.read_text()
     puzzle = Puzzle()
@@ -105,7 +107,7 @@ def solve_file(puzzle_file, time_limit=None, useDeadlocks=True, sortStates=True,
     puzzle.useDeadlocks = useDeadlocks
     puzzle.sortStates = sortStates
     puzzle.checkFrozenBox = checkFrozenBox
-    quiet = True
+    quiet = quiet
 
     # print original board
     print("Initial board:")
